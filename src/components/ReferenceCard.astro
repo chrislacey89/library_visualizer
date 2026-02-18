@@ -1,5 +1,7 @@
 ---
 import type { ReferenceFile } from '../lib/data';
+import { extractExcerpt } from '../lib/data';
+import TagList from './TagList.astro';
 
 interface Props {
   reference: ReferenceFile;
@@ -10,46 +12,75 @@ interface Props {
 const { reference, bookName, index } = Astro.props;
 const title = reference.frontmatter.title ?? reference.slug.replace(/-/g, ' ');
 const impact = reference.frontmatter.impact;
+const chapter = reference.frontmatter.chapter;
+const tags = reference.frontmatter.tags ?? [];
+const excerpt = extractExcerpt(reference.content);
 ---
 
 <a
   href={`/book/${bookName}/${reference.slug}`}
-  class="group flex items-center gap-4 px-4 py-3 rounded-md hover:bg-zinc-800/60 transition-colors"
+  class="group flex items-start gap-4 px-4 py-4 rounded-md hover:bg-zinc-800/60 transition-colors"
 >
-  <span class="text-sm text-zinc-500 w-6 text-right tabular-nums">
+  <span class="text-sm text-zinc-600 w-6 text-right tabular-nums shrink-0 pt-0.5">
     {index + 1}
   </span>
+
   <div class="flex-1 min-w-0">
-    <h4 class="text-sm font-medium text-zinc-200 group-hover:text-white truncate" transition:name={`ref-${bookName}-${reference.slug}-title`}>
+    <h4
+      class="text-sm font-medium text-zinc-200 group-hover:text-white truncate leading-snug"
+      transition:name={`ref-${bookName}-${reference.slug}-title`}
+    >
       {title}
     </h4>
+
+    {excerpt && (
+      <p class="text-xs text-zinc-500 mt-1.5 leading-relaxed line-clamp-2 group-hover:text-zinc-400 transition-colors">
+        {excerpt}
+      </p>
+    )}
+
+    {(tags.length > 0 || chapter) && (
+      <div class="flex items-center gap-2 mt-2">
+        {chapter && (
+          <span class="text-[11px] text-zinc-600 tabular-nums">
+            {chapter}
+          </span>
+        )}
+        {tags.length > 0 && (
+          <TagList tags={tags} limit={3} />
+        )}
+      </div>
+    )}
   </div>
-  {impact && (
-    <span
-      class:list={[
-        'text-xs px-2 py-0.5 rounded-full font-medium uppercase tracking-wide',
-        impact === 'CRITICAL'
-          ? 'bg-red-500/20 text-red-400'
-          : impact === 'HIGH'
-            ? 'bg-amber-500/20 text-amber-400'
-            : 'bg-zinc-700/50 text-zinc-400',
-      ]}
+
+  <div class="flex flex-col items-end gap-2 shrink-0 pt-0.5">
+    {impact && (
+      <span
+        class:list={[
+          'text-xs px-2 py-0.5 rounded-full font-medium uppercase tracking-wide',
+          impact === 'CRITICAL'
+            ? 'bg-red-500/20 text-red-400'
+            : impact === 'HIGH'
+              ? 'bg-amber-500/20 text-amber-400'
+              : 'bg-zinc-700/50 text-zinc-400',
+        ]}
+      >
+        {impact}
+      </span>
+    )}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="text-zinc-700 group-hover:text-zinc-400 transition-colors"
     >
-      {impact}
-    </span>
-  )}
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    class="text-zinc-600 group-hover:text-zinc-400 transition-colors shrink-0"
-  >
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  </div>
 </a>

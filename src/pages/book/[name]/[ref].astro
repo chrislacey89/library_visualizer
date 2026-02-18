@@ -13,17 +13,7 @@ const highlighter = await createHighlighter({
   langs: ['javascript', 'typescript', 'css', 'html', 'json', 'bash', 'python', 'ruby', 'yaml', 'markdown', 'jsx', 'tsx', 'sql', 'shell', 'plaintext'],
 });
 
-const renderer = new Renderer();
-renderer.code = function ({ text, lang }: { text: string; lang?: string }) {
-  const language = lang || 'plaintext';
-  try {
-    return highlighter.codeToHtml(text, { lang: language, theme: 'github-dark-default' });
-  } catch {
-    return highlighter.codeToHtml(text, { lang: 'plaintext', theme: 'github-dark-default' });
-  }
-};
-
-marked.use({ renderer });
+// renderer is configured after allRefs is available (see below)
 
 export function getStaticPaths() {
   const books = getBooks();
@@ -59,6 +49,28 @@ const nextRef = currentIndex < allRefs.length - 1 ? allRefs[currentIndex + 1] : 
 const color = getCategoryColor(category);
 const title = reference.frontmatter.title ?? refSlug.replace(/-/g, ' ');
 
+const renderer = new Renderer();
+renderer.code = function ({ text, lang }: { text: string; lang?: string }) {
+  const language = lang || 'plaintext';
+  try {
+    return highlighter.codeToHtml(text, { lang: language, theme: 'github-dark-default' });
+  } catch {
+    return highlighter.codeToHtml(text, { lang: 'plaintext', theme: 'github-dark-default' });
+  }
+};
+renderer.link = function ({ href, text }: { href: string; text: string }) {
+  if (href && href.match(/^\.?\/?[\w-]+\.md$/)) {
+    const slug = href.replace(/^\.\//, '').replace(/\.md$/, '');
+    const linkedRef = allRefs.find(r => r.slug === slug);
+    const displayText = text.endsWith('.md')
+      ? (linkedRef?.frontmatter.title ?? slug.replace(/-/g, ' '))
+      : text;
+    return `<a href="/book/${bookName}/${slug}">${displayText}</a>`;
+  }
+  return `<a href="${href}">${text}</a>`;
+};
+marked.use({ renderer });
+
 const htmlContent = await marked.parse(reference.content);
 ---
 
@@ -67,16 +79,16 @@ const htmlContent = await marked.parse(reference.content);
 
   <main class="px-6 pb-16">
     <!-- Hero section -->
-    <section class="max-w-4xl mx-auto mt-4 mb-12">
-      <!-- Breadcrumb row -->
-      <div class="flex items-center gap-2 text-sm text-zinc-500 mb-6">
-        <a href="/" class="hover:text-zinc-300 transition-colors">Library</a>
-        <span class="text-zinc-700">/</span>
-        <a href={`/book/${bookName}`} class="hover:text-zinc-300 transition-colors">{bookTitle}</a>
-        <span class="text-zinc-700">/</span>
-        <span class="text-zinc-400">Reference {currentIndex + 1}</span>
-      </div>
-
+    <section class="max-w-4xl mx-auto mt-8 mb-12">
+      <a
+        href={`/book/${bookName}`}
+        class="inline-flex items-center gap-2 text-[13px] text-zinc-500 hover:text-zinc-300 transition-colors duration-200 mb-7 group"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-40 group-hover:opacity-70 transition-all duration-200 group-hover:-translate-x-0.5"><path d="m15 18-6-6 6-6"/></svg>
+        <span class="opacity-60 group-hover:opacity-100 transition-opacity duration-200">{bookTitle}</span>
+        <span class="text-zinc-700">·</span>
+        <span class="text-zinc-600 tabular-nums">{currentIndex + 1} of {allRefs.length}</span>
+      </a>
       <div class="flex flex-col md:flex-row gap-8 items-start">
         <!-- Cover -->
         <a href={`/book/${bookName}`} class="shrink-0 group/cover">
@@ -174,6 +186,61 @@ const htmlContent = await marked.parse(reference.content);
   main {
     position: relative;
   }
+  /* Related References / Related Rules section styling */
+  .prose :global(h2:last-of-type) {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(82 82 91);
+    border: none;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+  }
+  .prose :global(h2:last-of-type + ul) {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .prose :global(h2:last-of-type + ul li) {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(39 39 42 / 0.6);
+    background: rgb(24 24 27 / 0.4);
+    transition: background 200ms, border-color 200ms;
+    font-size: 0.875rem;
+    color: rgb(113 113 122);
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .prose :global(h2:last-of-type + ul li:hover) {
+    background: rgb(39 39 42 / 0.35);
+    border-color: rgb(63 63 70 / 0.6);
+  }
+  .prose :global(h2:last-of-type + ul li a) {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: rgb(212 212 216);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color 200ms;
+    margin-bottom: 0.125rem;
+  }
+  .prose :global(h2:last-of-type + ul li a:hover) {
+    background: none;
+    color: white;
+  }
+  .prose :global(h2:last-of-type + ul li .ref-desc) {
+    font-size: 0.8125rem;
+    color: rgb(113 113 122);
+    line-height: 1.4;
+  }
   main::before {
     content: '';
     position: absolute;
@@ -190,3 +257,41 @@ const htmlContent = await marked.parse(reference.content);
     pointer-events: none;
   }
 </style>
+
+<script>
+  // Restructure related references: split "Link - description" into clean title + description
+  document.querySelectorAll('.prose h2:last-of-type + ul li').forEach(li => {
+    const link = li.querySelector('a');
+    if (!link) return;
+
+    // Get the text node(s) after the link
+    const textNodes: string[] = [];
+    let node = link.nextSibling;
+    while (node) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent) {
+        textNodes.push(node.textContent);
+      }
+      node = node.nextSibling;
+    }
+
+    const descText = textNodes.join('').replace(/^\s*[-–—]\s*/, '').trim();
+
+    // Clear li and rebuild
+    li.textContent = '';
+    li.appendChild(link);
+
+    if (descText) {
+      const desc = document.createElement('span');
+      desc.className = 'ref-desc';
+      desc.textContent = descText;
+      li.appendChild(desc);
+    }
+
+    // Make entire card clickable
+    li.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).tagName !== 'A') {
+        link.click();
+      }
+    });
+  });
+</script>

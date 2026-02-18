@@ -4,9 +4,10 @@ interface Props {
   limit?: number;
 }
 
-const { tags, limit } = Astro.props;
-const displayTags = limit ? tags.slice(0, limit) : tags;
-const remaining = limit ? Math.max(0, tags.length - limit) : 0;
+const { tags: rawTags, limit } = Astro.props;
+const tags: string[] = Array.isArray(rawTags) ? rawTags : [];
+const displayTags: string[] = limit ? tags.slice(0, limit) : tags;
+const remaining: number = limit ? Math.max(0, tags.length - limit) : 0;
 ---
 
 <div class="flex flex-wrap gap-1.5">
