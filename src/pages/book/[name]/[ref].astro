@@ -2,9 +2,28 @@
 import Layout from '../../../layouts/Layout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import CategoryBadge from '../../../components/CategoryBadge.astro';
-import { getBooks, getReferences, getReference } from '../../../lib/data';
+import TagList from '../../../components/TagList.astro';
+import { getBooks, getBook, getReferences, getReference } from '../../../lib/data';
 import { getCategoryColor } from '../../../lib/colors';
-import { marked } from 'marked';
+import { marked, Renderer } from 'marked';
+import { createHighlighter } from 'shiki';
+
+const highlighter = await createHighlighter({
+  themes: ['github-dark-default'],
+  langs: ['javascript', 'typescript', 'css', 'html', 'json', 'bash', 'python', 'ruby', 'yaml', 'markdown', 'jsx', 'tsx', 'sql', 'shell', 'plaintext'],
+});
+
+const renderer = new Renderer();
+renderer.code = function ({ text, lang }: { text: string; lang?: string }) {
+  const language = lang || 'plaintext';
+  try {
+    return highlighter.codeToHtml(text, { lang: language, theme: 'github-dark-default' });
+  } catch {
+    return highlighter.codeToHtml(text, { lang: 'plaintext', theme: 'github-dark-default' });
+  }
+};
+
+marked.use({ renderer });
 
 export function getStaticPaths() {
   const books = getBooks();
@@ -31,6 +50,7 @@ export function getStaticPaths() {
 }
 
 const { bookName, bookTitle, category, refSlug } = Astro.props;
+const book = getBook(bookName)!;
 const reference = getReference(bookName, refSlug)!;
 const allRefs = getReferences(bookName);
 const currentIndex = allRefs.findIndex((r) => r.slug === refSlug);
@@ -45,76 +65,105 @@ const htmlContent = await marked.parse(reference.content);
 <Layout title={`${title} - ${bookTitle}`}>
   <PageHeader showBack backHref={`/book/${bookName}`} />
 
-  <main class="px-6 pb-12 max-w-4xl mx-auto">
-    <!-- Breadcrumb -->
-    <nav class="flex items-center gap-2 text-sm text-zinc-500 mt-2 mb-6">
-      <a href="/" class="hover:text-zinc-300 transition-colors">Library</a>
-      <span>/</span>
-      <a href={`/book/${bookName}`} class="hover:text-zinc-300 transition-colors">
-        {bookTitle}
-      </a>
-      <span>/</span>
-      <span class="text-zinc-300">{title}</span>
-    </nav>
+  <main class="px-6 pb-16">
+    <!-- Hero section -->
+    <section class="max-w-4xl mx-auto mt-4 mb-12">
+      <!-- Breadcrumb row -->
+      <div class="flex items-center gap-2 text-sm text-zinc-500 mb-6">
+        <a href="/" class="hover:text-zinc-300 transition-colors">Library</a>
+        <span class="text-zinc-700">/</span>
+        <a href={`/book/${bookName}`} class="hover:text-zinc-300 transition-colors">{bookTitle}</a>
+        <span class="text-zinc-700">/</span>
+        <span class="text-zinc-400">Reference {currentIndex + 1}</span>
+      </div>
 
-    <!-- Metadata bar -->
-    <div class="flex flex-wrap items-center gap-3 mb-6">
-      <CategoryBadge category={category} />
-      {reference.frontmatter.impact && (
-        <span
-          class:list={[
-            'text-xs px-2 py-0.5 rounded-full font-medium uppercase tracking-wide',
-            reference.frontmatter.impact === 'CRITICAL'
-              ? 'bg-red-500/20 text-red-400'
-              : reference.frontmatter.impact === 'HIGH'
-                ? 'bg-amber-500/20 text-amber-400'
-                : 'bg-zinc-700/50 text-zinc-400',
-          ]}
-        >
-          {reference.frontmatter.impact}
-        </span>
-      )}
-      {reference.frontmatter.chapter && (
-        <span class="text-xs text-zinc-500">
-          {reference.frontmatter.chapter}
-        </span>
-      )}
-      {reference.frontmatter.tags && (
-        <div class="flex gap-1.5">
-          {(reference.frontmatter.tags as string[]).map((tag: string) => (
-            <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
-              {tag}
-            </span>
-          ))}
+      <div class="flex flex-col md:flex-row gap-8 items-start">
+        <!-- Cover -->
+        <a href={`/book/${bookName}`} class="shrink-0 group/cover">
+          <img
+            src={`/covers/${bookName}.png`}
+            alt={bookTitle}
+            class="w-32 md:w-40 aspect-[2/3] object-cover rounded-lg shadow-[5px_0_30px_0px_rgba(0,0,0,0.3)] group-hover/cover:shadow-[5px_0_40px_5px_rgba(0,0,0,0.4)] group-hover/cover:scale-[1.02] transition-all duration-300"
+            transition:name={`book-${bookName}-image`}
+          />
+        </a>
+
+        <!-- Details -->
+        <div class="flex flex-col flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-3">
+            <CategoryBadge category={category} size="sm" />
+            {reference.frontmatter.impact && (
+              <span
+                class:list={[
+                  'text-xs px-2.5 py-0.5 rounded-full font-medium uppercase tracking-wider',
+                  reference.frontmatter.impact === 'CRITICAL'
+                    ? 'bg-red-500/15 text-red-400 ring-1 ring-red-500/20'
+                    : reference.frontmatter.impact === 'HIGH'
+                      ? 'bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/20'
+                      : 'bg-zinc-800 text-zinc-500 ring-1 ring-zinc-700/50',
+                ]}
+              >
+                {reference.frontmatter.impact}
+              </span>
+            )}
+          </div>
+
+          <h1 class="ref-title text-2xl md:text-3xl font-bold text-white leading-tight tracking-tight" transition:name={`ref-${bookName}-${refSlug}-title`}>
+            {title}
+          </h1>
+
+          <!-- Meta row -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-4 text-sm">
+            <a
+              href={`/book/${bookName}`}
+              class="text-zinc-300 hover:text-white transition-colors font-medium"
+            >
+              {bookTitle}
+            </a>
+            {book.author && (
+              <span class="text-zinc-500">{book.author}</span>
+            )}
+          </div>
+
+          {reference.frontmatter.tags && (
+            <div class="mt-5">
+              <TagList tags={reference.frontmatter.tags as string[]} />
+            </div>
+          )}
         </div>
-      )}
+      </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="max-w-4xl mx-auto">
+      <div class="h-px bg-gradient-to-r from-transparent via-zinc-800 to-transparent"></div>
     </div>
 
     <!-- Markdown content -->
-    <article class="prose prose-lg max-w-none" set:html={htmlContent} />
+    <article class="prose prose-lg max-w-4xl mx-auto mt-10" set:html={htmlContent} />
 
     <!-- Prev/Next navigation -->
-    <nav class="flex justify-between items-center mt-12 pt-6 border-t border-zinc-800">
+    <nav class="max-w-4xl mx-auto mt-16 grid grid-cols-2 gap-4">
       {prevRef ? (
         <a
           href={`/book/${bookName}/${prevRef.slug}`}
-          class="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
+          class="ref-nav group flex flex-col gap-1.5 p-4 rounded-lg bg-zinc-900/40 hover:bg-zinc-800/60 transition-all duration-200"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          <span>{prevRef.frontmatter.title ?? prevRef.slug.replace(/-/g, ' ')}</span>
+          <span class="text-xs text-zinc-600 uppercase tracking-wider">Previous</span>
+          <span class="text-sm text-zinc-300 group-hover:text-white transition-colors line-clamp-1">
+            {prevRef.frontmatter.title ?? prevRef.slug.replace(/-/g, ' ')}
+          </span>
         </a>
       ) : <div />}
       {nextRef ? (
         <a
           href={`/book/${bookName}/${nextRef.slug}`}
-          class="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
+          class="ref-nav group flex flex-col gap-1.5 p-4 rounded-lg bg-zinc-900/40 hover:bg-zinc-800/60 transition-all duration-200 text-right col-start-2"
         >
-          <span>{nextRef.frontmatter.title ?? nextRef.slug.replace(/-/g, ' ')}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          <span class="text-xs text-zinc-600 uppercase tracking-wider">Next</span>
+          <span class="text-sm text-zinc-300 group-hover:text-white transition-colors line-clamp-1">
+            {nextRef.frontmatter.title ?? nextRef.slug.replace(/-/g, ' ')}
+          </span>
         </a>
       ) : <div />}
     </nav>
@@ -122,16 +171,19 @@ const htmlContent = await marked.parse(reference.content);
 </Layout>
 
 <style define:vars={{ accentColor: color.accent, darkColor: color.dark }}>
+  main {
+    position: relative;
+  }
   main::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 200px;
+    height: 400px;
     background: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--darkColor) 30%, transparent) 0%,
+      var(--darkColor) 0%,
       transparent 100%
     );
     z-index: -1;

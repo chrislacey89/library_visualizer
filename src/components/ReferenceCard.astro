@@ -10,7 +10,6 @@ interface Props {
 const { reference, bookName, index } = Astro.props;
 const title = reference.frontmatter.title ?? reference.slug.replace(/-/g, ' ');
 const impact = reference.frontmatter.impact;
-const chapter = reference.frontmatter.chapter;
 ---
 
 <a
@@ -21,12 +20,9 @@ const chapter = reference.frontmatter.chapter;
     {index + 1}
   </span>
   <div class="flex-1 min-w-0">
-    <h4 class="text-sm font-medium text-zinc-200 group-hover:text-white truncate">
+    <h4 class="text-sm font-medium text-zinc-200 group-hover:text-white truncate" transition:name={`ref-${bookName}-${reference.slug}-title`}>
       {title}
     </h4>
-    {chapter && (
-      <p class="text-xs text-zinc-500 mt-0.5">{chapter}</p>
-    )}
   </div>
   {impact && (
     <span

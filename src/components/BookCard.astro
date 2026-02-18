@@ -13,14 +13,14 @@ const color = getCategoryColor(book.category);
 
 <a
   href={`/book/${book.name}`}
-  class="book-card group relative flex flex-col rounded-lg bg-zinc-900/40 p-4 hover:bg-zinc-800/60 transition-all duration-300 el-to-fade"
+  class="book-card group relative flex flex-col rounded-lg bg-zinc-900/40 p-4 hover:bg-zinc-800/60 transition-all duration-300"
   data-color={color.dark}
 >
   <div class="relative mb-4">
     <img
       src={`/covers/${book.name}.png`}
       alt={book.title}
-      class="w-full aspect-square object-cover rounded-md shadow-[5px_0_30px_0px_rgba(0,0,0,0.3)]"
+      class="w-full aspect-[2/3] object-cover rounded-md shadow-[5px_0_30px_0px_rgba(0,0,0,0.3)]"
       transition:name={`book-${book.name}-image`}
       loading="lazy"
     />
@@ -55,11 +55,11 @@ const color = getCategoryColor(book.category);
   >
     {book.title}
   </h3>
-  <p class="text-xs text-zinc-400 mt-1 truncate">
+  <p class="text-xs text-zinc-400 mt-1 truncate" transition:name={`book-${book.name}-meta`}>
     {book.author ?? 'Unknown Author'}
     {book.year && <span class="text-zinc-500"> &middot; {book.year}</span>}
   </p>
-  <div class="mt-2">
+  <div class="mt-2" transition:name={`book-${book.name}-badge`}>
     <CategoryBadge category={book.category} />
   </div>
 </a>

@@ -16,10 +16,13 @@ const { title, description = 'Browse your book library' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
     <title>{title}</title>
     <ClientRouter fallback="none" />
   </head>
-  <body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-body">
     <div class="relative min-h-screen">
       <!-- Context color gradient overlay -->
       <div
@@ -52,15 +55,29 @@ const { title, description = 'Browse your book library' } = Astro.props;
           });
         });
 
-        // Fade-in animation for cards
-        const fadeEls = document.querySelectorAll('.el-to-fade');
-        requestAnimationFrame(() => {
-          fadeEls.forEach((el, i) => {
-            setTimeout(() => {
-              el.classList.add('visible');
-            }, i * 50);
-          });
-        });
+      });
+
+      // Clear stale scroll entries and reset scroll on full page load
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith('scroll:')) sessionStorage.removeItem(key);
+      }
+      window.scrollTo(0, 0);
+
+      // Save scroll position before navigating away.
+      // Use event.from (not window.location) because popstate changes the URL
+      // before this event fires.
+      document.addEventListener('astro:before-preparation', (event) => {
+        const fromPath = new URL(event.from).pathname;
+        sessionStorage.setItem('scroll:' + fromPath, String(window.scrollY));
+      });
+
+      // Restore scroll position after page load (fires after Astro's own scroll handling)
+      document.addEventListener('astro:page-load', () => {
+        const saved = sessionStorage.getItem('scroll:' + window.location.pathname);
+        if (saved) {
+          window.scrollTo(0, parseInt(saved));
+          sessionStorage.removeItem('scroll:' + window.location.pathname);
+        }
       });
     </script>
   </body>

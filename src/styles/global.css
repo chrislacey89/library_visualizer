@@ -5,7 +5,19 @@
 
 @theme {
   --color-context: var(--context-color, #14532d);
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
 }
+
+/* Font utility classes */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
 
 /* Custom scrollbar */
 * {
@@ -30,20 +42,9 @@
   background: rgb(80, 80, 80);
 }
 
-/* View transition animations */
-.el-to-fade {
-  transform: scale(0.95);
-  opacity: 0;
-  transition: all 0.4s ease-out;
-}
-
-.el-to-fade.visible {
-  transform: scale(1);
-  opacity: 1;
-}
-
 /* Prose dark theme overrides for markdown */
 .prose {
+  font-family: var(--font-body);
   --tw-prose-body: #d4d4d8;
   --tw-prose-headings: #ffffff;
   --tw-prose-lead: #a1a1aa;
@@ -86,4 +87,18 @@
 .prose :where(pre) {
   border-radius: 0.5rem;
   border: 1px solid #27272a;
+  padding: 0;
+}
+
+/* Shiki syntax highlighting overrides */
+.prose .shiki {
+  padding: 1.25em 1.5em;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-size: 0.875em;
+  line-height: 1.7;
+}
+
+.prose :where(pre):has(.shiki) {
+  background: none;
 }
