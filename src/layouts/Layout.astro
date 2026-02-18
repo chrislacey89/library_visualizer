@@ -1,0 +1,67 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Browse your book library' } = Astro.props;
+---
+
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter fallback="none" />
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen">
+    <div class="relative min-h-screen">
+      <!-- Context color gradient overlay -->
+      <div
+        class="fixed inset-0 pointer-events-none transition-colors duration-700 opacity-30"
+        id="context-gradient"
+        style="background: radial-gradient(ellipse at top, var(--context-color, transparent) 0%, transparent 60%);"
+      >
+      </div>
+      <div class="relative z-10">
+        <slot />
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        const cards = document.querySelectorAll('.book-card');
+        const gradient = document.getElementById('context-gradient');
+        let timeout: ReturnType<typeof setTimeout>;
+
+        cards.forEach((card) => {
+          card.addEventListener('mouseenter', () => {
+            clearTimeout(timeout);
+            const color = (card as HTMLElement).dataset.color;
+            if (color && gradient) {
+              document.documentElement.style.setProperty(
+                '--context-color',
+                color,
+              );
+            }
+          });
+        });
+
+        // Fade-in animation for cards
+        const fadeEls = document.querySelectorAll('.el-to-fade');
+        requestAnimationFrame(() => {
+          fadeEls.forEach((el, i) => {
+            setTimeout(() => {
+              el.classList.add('visible');
+            }, i * 50);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

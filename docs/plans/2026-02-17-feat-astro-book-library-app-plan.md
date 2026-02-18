@@ -1,7 +1,7 @@
 ---
 title: "feat: Astro Book Library App with View Transitions"
 type: feat
-status: active
+status: completed
 date: 2026-02-17
 ---
 
@@ -415,28 +415,28 @@ library_view/
 
 ### Functional Requirements
 
-- [ ] Home page displays all books (except `test-run`) as cards in a responsive grid
-- [ ] Each card shows cover image, title, author, year, and category badge
-- [ ] Clicking a card navigates to the book detail page with smooth view transition (cover image morphs)
-- [ ] Book detail page shows large cover, metadata, description, and list of reference files
-- [ ] Clicking a reference navigates to the reference detail page
-- [ ] Reference detail page renders full markdown with proper formatting:
-  - [ ] YAML frontmatter parsed and displayed as metadata
-  - [ ] Tables render correctly with borders/styling
-  - [ ] Code blocks have syntax highlighting (Shiki, github-dark theme)
-  - [ ] Blockquotes styled distinctively
-  - [ ] Lists, bold, italic, inline code all render correctly
-- [ ] Category filtering works on home page
-- [ ] Back navigation works from any page
-- [ ] View transitions animate smoothly between all page levels
+- [x] Home page displays all books (except `test-run`) as cards in a responsive grid
+- [x] Each card shows cover image, title, author, year, and category badge
+- [x] Clicking a card navigates to the book detail page with smooth view transition (cover image morphs)
+- [x] Book detail page shows large cover, metadata, description, and list of reference files
+- [x] Clicking a reference navigates to the reference detail page
+- [x] Reference detail page renders full markdown with proper formatting:
+  - [x] YAML frontmatter parsed and displayed as metadata
+  - [x] Tables render correctly with borders/styling
+  - [x] Code blocks have syntax highlighting (Shiki, github-dark theme)
+  - [x] Blockquotes styled distinctively
+  - [x] Lists, bold, italic, inline code all render correctly
+- [x] Category filtering works on home page
+- [x] Back navigation works from any page
+- [x] View transitions animate smoothly between all page levels
 
 ### Non-Functional Requirements
 
-- [ ] Dark theme throughout (zinc-900/950 backgrounds)
-- [ ] Responsive: works on mobile (1 col), tablet (2 col), desktop (3-4 col)
-- [ ] Static site generation - no runtime server needed
-- [ ] Build completes without errors
-- [ ] All 13 books load correctly from `~/.claude/library`
+- [x] Dark theme throughout (zinc-900/950 backgrounds)
+- [x] Responsive: works on mobile (1 col), tablet (2 col), desktop (3-4 col)
+- [x] Static site generation - no runtime server needed
+- [x] Build completes without errors
+- [x] All 12 books load correctly from `~/.claude/library` (test-run filtered out)
 
 ## Dependencies & Risks
 

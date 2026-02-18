@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BookCard from '../components/BookCard.astro';
+import { getBooks } from '../lib/data';
+
+const books = getBooks();
+const categories = ['all', ...new Set(books.map((b) => b.category))];
+---
+
+<Layout title="Library">
+  <PageHeader />
+
+  <main class="px-6 pb-12">
+    <!-- Hero section -->
+    <section class="mt-2 mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold text-white">Your Library</h1>
+      <p class="text-zinc-400 mt-2">
+        {books.length} books &middot; References, frameworks, and knowledge
+      </p>
+    </section>
+
+    <!-- Category filter -->
+    <nav class="flex gap-2 mb-8 overflow-x-auto pb-2" id="category-filter">
+      {
+        categories.map((cat) => (
+          <button
+            class:list={[
+              'category-btn px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
+              cat === 'all'
+                ? 'bg-white text-zinc-900'
+                : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white',
+            ]}
+            data-category={cat}
+          >
+            {cat === 'all' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+          </button>
+        ))
+      }
+    </nav>
+
+    <!-- Book grid -->
+    <div
+      class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      id="book-grid"
+    >
+      {books.map((book) => <BookCard book={book} />)}
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const buttons = document.querySelectorAll('.category-btn');
+      const cards = document.querySelectorAll('.book-card');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const category = (btn as HTMLElement).dataset.category;
+
+          // Update active button
+          buttons.forEach((b) => {
+            b.classList.remove('bg-white', 'text-zinc-900');
+            b.classList.add(
+              'bg-zinc-800',
+              'text-zinc-300',
+              'hover:bg-zinc-700',
+              'hover:text-white',
+            );
+          });
+          btn.classList.remove(
+            'bg-zinc-800',
+            'text-zinc-300',
+            'hover:bg-zinc-700',
+            'hover:text-white',
+          );
+          btn.classList.add('bg-white', 'text-zinc-900');
+
+          // Filter cards
+          cards.forEach((card) => {
+            const el = card as HTMLElement;
+            if (category === 'all') {
+              el.style.display = '';
+            } else {
+              const badge = el.querySelector('span[class*="capitalize"]');
+              const cardCategory = badge?.textContent?.trim().toLowerCase();
+              el.style.display = cardCategory === category ? '' : 'none';
+            }
+          });
+        });
+      });
+    });
+  </script>
+</Layout>

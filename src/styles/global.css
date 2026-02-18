@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-context: var(--context-color, #14532d);
+}
+
+/* Custom scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(50, 50, 50) rgb(18, 18, 18);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(18, 18, 18);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(50, 50, 50);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(80, 80, 80);
+}
+
+/* View transition animations */
+.el-to-fade {
+  transform: scale(0.95);
+  opacity: 0;
+  transition: all 0.4s ease-out;
+}
+
+.el-to-fade.visible {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Prose dark theme overrides for markdown */
+.prose {
+  --tw-prose-body: #d4d4d8;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #a1a1aa;
+  --tw-prose-links: #4ade80;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #a1a1aa;
+  --tw-prose-bullets: #71717a;
+  --tw-prose-hr: #3f3f46;
+  --tw-prose-quotes: #d4d4d8;
+  --tw-prose-quote-borders: #4ade80;
+  --tw-prose-captions: #a1a1aa;
+  --tw-prose-code: #86efac;
+  --tw-prose-pre-code: #d4d4d8;
+  --tw-prose-pre-bg: #1c1c1e;
+  --tw-prose-th-borders: #52525b;
+  --tw-prose-td-borders: #3f3f46;
+}
+
+.prose :where(code):not(:where(pre *)) {
+  background: rgba(63, 63, 70, 0.5);
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+.prose :where(table) {
+  font-size: 0.875em;
+}
+
+.prose :where(blockquote) {
+  border-left-width: 3px;
+  font-style: normal;
+}
+
+.prose :where(pre) {
+  border-radius: 0.5rem;
+  border: 1px solid #27272a;
+}
