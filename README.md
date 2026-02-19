@@ -1,31 +1,21 @@
-# Astro Starter Kit: Minimal
+# Library View
 
-```sh
-npm create astro@latest -- --template minimal
-```
+A web-based visualization app for browsing books processed by the [`content-to-skill`](https://github.com/anthropics/claude-code) Claude Code plugin. It reads from `~/.claude/library/` and presents books, their references, and skill overviews in an interactive UI built with Astro and Tailwind CSS.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Features
 
-## 🚀 Project Structure
+- Book grid with category filtering
+- Book detail pages with skill overviews (rendered from `SKILL.md`)
+- Reference browsing with full markdown rendering
+- View transitions between pages
+- Category color coding
+- Responsive design
 
-Inside of your Astro project, you'll see the following folders and files:
+## Prerequisites
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Books must exist in `~/.claude/library/`, populated via the `/content-to-skill` slash command in Claude Code. The library directory should contain an `index.json` and a `books/` folder with individual book directories.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
+## Commands
 
 All commands are run from the root of the project, from a terminal:
 
@@ -38,6 +28,8 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
-## 👀 Want to learn more?
+## How it works
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+1. **Data source** — Reads `~/.claude/library/index.json` for book metadata (titles, categories, descriptions).
+2. **Cover images** — A prebuild script (`scripts/copy-covers.mjs`) copies cover images from each book's directory into `public/covers/` so Astro can serve them as static assets.
+3. **Static generation** — Astro statically generates a page for each book and each reference at build time, so the entire site is fast, standalone HTML.
