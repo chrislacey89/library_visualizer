@@ -103,6 +103,10 @@ npm run dev
 - [Shiki](https://shiki.style/) — Syntax highlighting for code blocks
 - [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) — Smooth page animations
 
+## Important Note
+
+This tool is designed for use with content you have legally purchased and own. Please ensure that any books or materials you process through content-to-skill and browse in Library View are ones you have the right to use. Respect authors and publishers by only using legitimately acquired content.
+
 ## Links
 
 - [content-to-skill](https://github.com/chrislacey89/content-to-skill) — The companion plugin that converts books into skills
