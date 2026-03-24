@@ -23,3 +23,20 @@ for (const book of indexData.books) {
 }
 
 console.log('Done copying covers.');
+
+// Copy book images and diagrams
+for (const book of indexData.books) {
+  for (const subdir of ['images', 'diagrams']) {
+    const srcDir = path.join(LIBRARY_PATH, 'books', book.name, subdir);
+    const destDir = path.join(process.cwd(), 'public', 'book-images', book.name, subdir);
+    if (fs.existsSync(srcDir)) {
+      fs.mkdirSync(destDir, { recursive: true });
+      for (const file of fs.readdirSync(srcDir)) {
+        fs.copyFileSync(path.join(srcDir, file), path.join(destDir, file));
+        console.log(`Copied: book-images/${book.name}/${subdir}/${file}`);
+      }
+    }
+  }
+}
+
+console.log('Done copying book images.');

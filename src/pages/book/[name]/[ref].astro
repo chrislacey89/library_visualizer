@@ -69,6 +69,22 @@ renderer.link = function ({ href, text }: { href: string; text: string }) {
   }
   return `<a href="${href}">${text}</a>`;
 };
+renderer.image = function ({ href, text }: { href: string; text: string }) {
+  const src = href?.startsWith('../')
+    ? `/book-images/${bookName}/${href.slice(3)}`
+    : href;
+  return `<img src="${src}" alt="${text}" />`;
+};
+marked.use({
+  hooks: {
+    preprocess(src: string) {
+      return src.replace(
+        /\[View diagram: (diagrams\/[^\]]+)\.excalidraw\]/g,
+        '![Diagram](../$1.png)'
+      );
+    }
+  }
+});
 marked.use({ renderer });
 
 const htmlContent = await marked.parse(reference.content);
@@ -240,6 +256,25 @@ const htmlContent = await marked.parse(reference.content);
     font-size: 0.8125rem;
     color: rgb(113 113 122);
     line-height: 1.4;
+  }
+  /* Figure section */
+  .prose :global(h2 + p > img) {
+    display: block;
+    margin: 0 auto 0.75rem;
+    max-width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(39 39 42 / 0.6);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .prose :global(h2 + p > em) {
+    display: block;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: rgb(113 113 122);
+    font-style: normal;
+  }
+  .prose :global(h2 + p:has(img)) {
+    text-align: center;
   }
   main::before {
     content: '';

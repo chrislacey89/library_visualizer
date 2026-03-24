@@ -1,11 +1,25 @@
 ---
-import { marked } from 'marked';
+import { marked, Renderer } from 'marked';
 
 interface Props {
   content: string;
+  bookName: string;
 }
 
-const { content } = Astro.props;
+const { content, bookName } = Astro.props;
+
+const renderer = new Renderer();
+renderer.link = function ({ href, text }: { href: string; text: string }) {
+  // Convert references/foo.md or foo.md links to /book/{bookName}/{slug}
+  const match = href?.match(/^(?:references\/)?([^/]+)\.md$/);
+  if (match) {
+    const slug = match[1];
+    return `<a href="/book/${bookName}/${slug}">${text}</a>`;
+  }
+  return `<a href="${href}">${text}</a>`;
+};
+marked.use({ renderer });
+
 const html = await marked(content);
 ---
 
