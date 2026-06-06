@@ -19,7 +19,9 @@ const excerpt = extractExcerpt(reference.content);
 
 <a
   href={`/book/${bookName}/${reference.slug}`}
-  class="group flex items-start gap-4 px-4 py-4 rounded-md hover:bg-zinc-800/60 transition-colors"
+  class="reference-card group flex items-start gap-4 px-4 py-4 rounded-md hover:bg-zinc-800/60 transition-colors"
+  data-search={[title, ...tags].join(' ').toLowerCase()}
+  data-impact={impact ?? ''}
 >
   <span class="text-sm text-zinc-600 w-6 text-right tabular-nums shrink-0 pt-0.5">
     {index + 1}

@@ -102,7 +102,7 @@ export function getBookSkill(bookName: string): string {
   const raw = fs.readFileSync(skillPath, 'utf-8');
   const { content } = matter(raw);
 
-  const startMatch = content.match(/^## Level 1:[^\n]*/m);
+  const startMatch = content.match(/^## Level 1\b[^\n]*/m);
   if (!startMatch) return '';
 
   const startIndex = startMatch.index! + startMatch[0].length;

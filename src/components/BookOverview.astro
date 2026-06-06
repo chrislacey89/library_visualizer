@@ -11,10 +11,11 @@ const { content, bookName } = Astro.props;
 const renderer = new Renderer();
 renderer.link = function ({ href, text }: { href: string; text: string }) {
   // Convert references/foo.md or foo.md links to /book/{bookName}/{slug}
-  const match = href?.match(/^(?:references\/)?([^/]+)\.md$/);
+  const match = href?.match(/^(?:references\/)?([^/]+)\.md(#.*)?$/);
   if (match) {
     const slug = match[1];
-    return `<a href="/book/${bookName}/${slug}">${text}</a>`;
+    const hash = match[2] ?? '';
+    return `<a href="/book/${bookName}/${slug}${hash}">${text}</a>`;
   }
   return `<a href="${href}">${text}</a>`;
 };

@@ -20,6 +20,31 @@ const categories = ['all', ...new Set(books.map((b) => b.category))];
       </p>
     </section>
 
+    <!-- Search input -->
+    <div class="relative mb-4">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" />
+      </svg>
+      <input
+        id="book-search"
+        type="search"
+        placeholder="Search books…"
+        class="w-full bg-zinc-900/60 border border-zinc-800 rounded-lg pl-9 pr-4 py-2 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition-colors"
+      />
+    </div>
+
     <!-- Category filter -->
     <nav class="flex gap-2 mb-8 overflow-x-auto pb-2" id="category-filter">
       {
@@ -46,46 +71,89 @@ const categories = ['all', ...new Set(books.map((b) => b.category))];
     >
       {books.map((book) => <BookCard book={book} />)}
     </div>
+
+    <!-- Empty state -->
+    <p id="no-results" class="hidden text-center text-zinc-500 py-16">No books match your search.</p>
   </main>
 
   <script>
     document.addEventListener('astro:page-load', () => {
-      const buttons = document.querySelectorAll('.category-btn');
-      const cards = document.querySelectorAll('.book-card');
+      const searchInput = document.getElementById('book-search') as HTMLInputElement | null;
+      const buttons = document.querySelectorAll<HTMLElement>('.category-btn');
+      const cards = document.querySelectorAll<HTMLElement>('.book-card');
+      const noResults = document.getElementById('no-results');
 
+      if (!searchInput) return;
+
+      let activeCategory = 'all';
+      let searchQuery = '';
+      let debounceTimer: ReturnType<typeof setTimeout>;
+
+      function setActiveButton(category: string) {
+        buttons.forEach((b) => {
+          const isActive = b.dataset.category === category;
+          b.classList.toggle('bg-white', isActive);
+          b.classList.toggle('text-zinc-900', isActive);
+          b.classList.toggle('bg-zinc-800', !isActive);
+          b.classList.toggle('text-zinc-300', !isActive);
+          b.classList.toggle('hover:bg-zinc-700', !isActive);
+          b.classList.toggle('hover:text-white', !isActive);
+        });
+      }
+
+      function updateParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (searchQuery) {
+          params.set('q', searchQuery);
+        } else {
+          params.delete('q');
+        }
+        if (activeCategory && activeCategory !== 'all') {
+          params.set('category', activeCategory);
+        } else {
+          params.delete('category');
+        }
+        const qs = params.toString();
+        history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
+      }
+
+      function filterBooks() {
+        let visible = 0;
+        cards.forEach((card) => {
+          const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+          const matchesSearch = !searchQuery || (card.dataset.search ?? '').includes(searchQuery);
+          const show = matchesCategory && matchesSearch;
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        if (noResults) noResults.classList.toggle('hidden', visible > 0);
+      }
+
+      // Restore state from URL
+      const params = new URLSearchParams(window.location.search);
+      searchQuery = params.get('q') ?? '';
+      activeCategory = params.get('category') ?? 'all';
+      searchInput.value = searchQuery;
+      setActiveButton(activeCategory);
+      filterBooks();
+
+      // Search input handler
+      searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          searchQuery = searchInput.value.trim().toLowerCase();
+          updateParams();
+          filterBooks();
+        }, 200);
+      });
+
+      // Category button handler
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const category = (btn as HTMLElement).dataset.category;
-
-          // Update active button
-          buttons.forEach((b) => {
-            b.classList.remove('bg-white', 'text-zinc-900');
-            b.classList.add(
-              'bg-zinc-800',
-              'text-zinc-300',
-              'hover:bg-zinc-700',
-              'hover:text-white',
-            );
-          });
-          btn.classList.remove(
-            'bg-zinc-800',
-            'text-zinc-300',
-            'hover:bg-zinc-700',
-            'hover:text-white',
-          );
-          btn.classList.add('bg-white', 'text-zinc-900');
-
-          // Filter cards
-          cards.forEach((card) => {
-            const el = card as HTMLElement;
-            if (category === 'all') {
-              el.style.display = '';
-            } else {
-              const badge = el.querySelector('span[class*="capitalize"]');
-              const cardCategory = badge?.textContent?.trim().toLowerCase();
-              el.style.display = cardCategory === category ? '' : 'none';
-            }
-          });
+          activeCategory = btn.dataset.category ?? 'all';
+          setActiveButton(activeCategory);
+          updateParams();
+          filterBooks();
         });
       });
     });

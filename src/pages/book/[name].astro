@@ -70,16 +70,142 @@ const color = getCategoryColor(book.category);
 
     <!-- References list -->
     <section class="max-w-4xl mx-auto mt-8">
-      <h2 class="text-xl font-bold text-white mb-4">References</h2>
-      <div class="bg-zinc-900/30 rounded-lg divide-y divide-zinc-800/50">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+        <h2 class="text-xl font-bold text-white shrink-0">References</h2>
+        <!-- Search -->
+        <div class="relative flex-1">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input
+            id="ref-search"
+            type="search"
+            placeholder="Search references…"
+            class="w-full bg-zinc-900/60 border border-zinc-800 rounded-lg pl-8 pr-4 py-1.5 text-sm text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition-colors"
+          />
+        </div>
+        <!-- Impact filter -->
+        <div class="flex gap-1.5 shrink-0" id="impact-filter">
+          {['all', 'CRITICAL', 'HIGH'].map((level) => (
+            <button
+              class:list={[
+                'impact-btn px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors',
+                level === 'all'
+                  ? 'bg-zinc-700 text-zinc-200'
+                  : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200',
+              ]}
+              data-impact={level}
+            >
+              {level === 'all' ? 'All' : level.charAt(0) + level.slice(1).toLowerCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="bg-zinc-900/30 rounded-lg divide-y divide-zinc-800/50" id="reference-list">
         {
           references.map((ref, i) => (
             <ReferenceCard reference={ref} bookName={book.name} index={i} />
           ))
         }
       </div>
+      <p id="no-ref-results" class="hidden text-center text-zinc-500 py-12">No references match your search.</p>
     </section>
   </main>
+
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const searchInput = document.getElementById('ref-search') as HTMLInputElement | null;
+      const buttons = document.querySelectorAll<HTMLElement>('.impact-btn');
+      const cards = document.querySelectorAll<HTMLElement>('.reference-card');
+      const noResults = document.getElementById('no-ref-results');
+
+      if (!searchInput) return;
+
+      let activeImpact = 'all';
+      let searchQuery = '';
+      let debounceTimer: ReturnType<typeof setTimeout>;
+
+      function setActiveButton(impact: string) {
+        buttons.forEach((b) => {
+          const isActive = b.dataset.impact === impact;
+          b.classList.toggle('bg-zinc-700', isActive);
+          b.classList.toggle('text-zinc-200', isActive);
+          b.classList.toggle('bg-zinc-800', !isActive);
+          b.classList.toggle('text-zinc-400', !isActive);
+          b.classList.toggle('hover:bg-zinc-700', !isActive);
+          b.classList.toggle('hover:text-zinc-200', !isActive);
+        });
+      }
+
+      function updateParams() {
+        const params = new URLSearchParams(window.location.search);
+        if (searchQuery) {
+          params.set('q', searchQuery);
+        } else {
+          params.delete('q');
+        }
+        if (activeImpact && activeImpact !== 'all') {
+          params.set('impact', activeImpact);
+        } else {
+          params.delete('impact');
+        }
+        const qs = params.toString();
+        history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
+      }
+
+      function filterRefs() {
+        let visible = 0;
+        cards.forEach((card) => {
+          const matchesImpact = activeImpact === 'all' || card.dataset.impact === activeImpact;
+          const matchesSearch = !searchQuery || (card.dataset.search ?? '').includes(searchQuery);
+          const show = matchesImpact && matchesSearch;
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        if (noResults) noResults.classList.toggle('hidden', visible > 0);
+      }
+
+      // Restore state from URL
+      const params = new URLSearchParams(window.location.search);
+      searchQuery = params.get('q') ?? '';
+      activeImpact = params.get('impact') ?? 'all';
+      searchInput.value = searchQuery;
+      setActiveButton(activeImpact);
+      filterRefs();
+
+      // Search input handler
+      searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          searchQuery = searchInput.value.trim().toLowerCase();
+          updateParams();
+          filterRefs();
+        }, 200);
+      });
+
+      // Impact button handler
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeImpact = btn.dataset.impact ?? 'all';
+          setActiveButton(activeImpact);
+          updateParams();
+          filterRefs();
+        });
+      });
+    });
+  </script>
 </Layout>
 
 <style define:vars={{ accentColor: color.accent, darkColor: color.dark }}>
