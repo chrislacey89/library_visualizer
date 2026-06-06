@@ -49,8 +49,14 @@ const nextRef = currentIndex < allRefs.length - 1 ? allRefs[currentIndex + 1] : 
 const color = getCategoryColor(category);
 const title = reference.frontmatter.title ?? refSlug.replace(/-/g, ' ');
 
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 const renderer = new Renderer();
 renderer.code = function ({ text, lang }: { text: string; lang?: string }) {
+  if (lang === 'mermaid') {
+    return `<pre class="mermaid not-prose">${escapeHtml(text)}</pre>`;
+  }
   const language = lang || 'plaintext';
   try {
     return highlighter.codeToHtml(text, { lang: language, theme: 'github-dark-default' });
@@ -276,6 +282,21 @@ const htmlContent = await marked.parse(reference.content);
   .prose :global(h2 + p:has(img)) {
     text-align: center;
   }
+  /* Mermaid diagrams */
+  .prose :global(pre.mermaid) {
+    background: rgb(24 24 27 / 0.4);
+    border: 1px solid rgb(39 39 42 / 0.6);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .prose :global(pre.mermaid svg) {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
   main::before {
     content: '';
     position: absolute;
@@ -329,4 +350,29 @@ const htmlContent = await marked.parse(reference.content);
       }
     });
   });
+</script>
+
+<script>
+  import mermaid from 'mermaid';
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    fontFamily: 'inherit',
+  });
+
+  async function renderMermaid() {
+    const blocks = document.querySelectorAll<HTMLElement>(
+      'pre.mermaid:not([data-processed])',
+    );
+    if (blocks.length === 0) return;
+    try {
+      await mermaid.run({ nodes: Array.from(blocks) });
+    } catch (err) {
+      console.error('Mermaid render failed:', err);
+    }
+  }
+
+  document.addEventListener('astro:page-load', renderMermaid);
 </script>
