@@ -374,5 +374,9 @@ const htmlContent = await marked.parse(reference.content);
     }
   }
 
+  // Re-render after every client-side (View Transitions) navigation.
   document.addEventListener('astro:page-load', renderMermaid);
+  // Also render now: on the initial load this module may execute after
+  // `astro:page-load` has already fired, so the listener alone would miss it.
+  renderMermaid();
 </script>
